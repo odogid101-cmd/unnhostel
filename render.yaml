@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: unn-hostel-assistant-api
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    envVars:
+      - key: ACCESS_PIN
+        sync: false
+      - key: FRONTEND_ORIGIN
+        sync: false

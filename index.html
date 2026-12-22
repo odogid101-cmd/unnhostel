@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07583b"><title>UNN Hostel Assistant</title><link rel="stylesheet" href="styles.css"></head>
+<body>
+<header><div class="logo">UNN</div><div><b>UNN Hostel Assistant</b><small>HOSTEL ALLOCATION PORTAL COMPANION</small></div><span id="conn">Offline</span></header>
+<main>
+<section class="intro"><small>UNIVERSITY OF NIGERIA · NSUKKA / ENUGU</small><h1>Portal session</h1><p>Enter your private access PIN, then open the official UNN portal. Login and allocation actions remain under your control.</p>
+<div class="pinrow"><input id="pin" type="password" inputmode="numeric" placeholder="Your private access PIN" autocomplete="off"><button id="savePin">Unlock</button></div>
+<div class="buttons"><button id="start">Open UNN portal</button><button class="light" id="stop">End session</button></div></section>
+<section class="panel"><div class="heading"><div><h2>Live portal view</h2><p>Tap the browser image to click. Type into the currently focused portal field below.</p></div><label>LIVE VIEW</label></div>
+<div class="screen"><img id="screen" alt="Live UNN portal view"><div id="empty">Unlock and select “Open UNN portal” to begin.</div></div>
+<div class="type"><input id="typed" placeholder="Type into selected portal field" autocomplete="off"><button id="send">Send</button><button class="light key" data-key="Tab">Tab</button><button class="light key" data-key="Enter">Enter</button></div>
+<p class="hint">Typed text is not saved or written to activity logs. Use a private device and never share your access PIN.</p></section>
+<div class="cols"><section class="panel"><h2>Activity</h2><pre id="activity">Waiting for connection.</pre><button class="light" id="status">Refresh status</button></section>
+<section class="panel"><h2>Allocation / invoice check</h2><p>This reads visible page text only. It does not submit allocation requests or repeat actions after a timeout.</p><button class="light" id="invoiceCheck">Check current page</button><pre id="invoice">No invoice details detected.</pre></section></div>
+<footer>This is an independent browser companion, not an official UNN service. Confirm allocation and payment details on the university portal. A timeout may mean a request is still processing; do not blindly submit again.</footer>
+</main><script src="app.js"></script></body></html>

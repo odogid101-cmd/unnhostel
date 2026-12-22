@@ -1,0 +1,17 @@
+// After deploying the Python service to Render, paste its base URL below.
+const API_BASE = "https://YOUR-RENDER-SERVICE.onrender.com";
+const $=id=>document.getElementById(id);let pin=sessionStorage.getItem("unn_assistant_pin")||"",active=false,timer=null;
+$("pin").value=pin;
+function log(s){$("activity").textContent=new Date().toLocaleTimeString()+" · "+s+"\\n"+$("activity").textContent}
+function unlock(){pin=$("pin").value.trim();if(!pin){alert("Enter your private access PIN.");return false}sessionStorage.setItem("unn_assistant_pin",pin);log("Access PIN entered for this browser tab.");return true}
+$("savePin").onclick=unlock;
+async function api(path,body){if(!pin&&!unlock())throw Error("Enter access PIN first.");let r=await fetch(API_BASE+path,{method:body?"POST":"GET",headers:{"X-Access-Pin":pin,...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined,cache:"no-store"});let d=r.headers.get("content-type")?.includes("application/json")?await r.json():null;if(!r.ok)throw Error(d?.error||"Request failed "+r.status);return d}
+async function snap(){if(!active)return;try{let r=await fetch(API_BASE+"/api/screenshot",{headers:{"X-Access-Pin":pin},cache:"no-store"});if(!r.ok)throw Error("Screenshot unavailable");let blob=await r.blob();$("screen").src=URL.createObjectURL(blob);$("empty").hidden=true}catch(e){log(e.message)}}
+async function stat(){try{let d=await api("/api/status");active=d.connected;$("conn").textContent=active?"Portal connected":"Not connected";return d}catch(e){log(e.message)}}
+$("start").onclick=async()=>{try{unlock();let d=await api("/api/start",{});active=true;$("conn").textContent="Portal connected";log("Portal opened. Sign in directly in the browser view.");await snap();if(timer)clearInterval(timer);timer=setInterval(async()=>{await snap();await stat()},2000)}catch(e){log(e.message);alert(e.message)}};
+$("stop").onclick=async()=>{try{await api("/api/stop",{});active=false;if(timer)clearInterval(timer);$("screen").removeAttribute("src");$("empty").hidden=false;$("conn").textContent="Session ended";log("Portal browser session ended.")}catch(e){log(e.message)}};
+$("screen").onclick=async ev=>{if(!active)return;let r=ev.currentTarget.getBoundingClientRect();try{await api("/api/click",{x:(ev.clientX-r.left)*ev.currentTarget.naturalWidth/r.width,y:(ev.clientY-r.top)*ev.currentTarget.naturalHeight/r.height});setTimeout(snap,350)}catch(e){log(e.message)}};
+$("send").onclick=async()=>{let text=$("typed").value;if(!text)return;try{await api("/api/type",{text});$("typed").value="";log("Text sent to focused field; input was not logged.");setTimeout(snap,350)}catch(e){log(e.message)}};
+document.querySelectorAll("[data-key]").forEach(b=>b.onclick=async()=>{try{await api("/api/press",{key:b.dataset.key});setTimeout(snap,300)}catch(e){log(e.message)}});
+$("status").onclick=async()=>{let d=await stat();if(d)log("Current page: "+(d.title||d.url||"none"))};
+$("invoiceCheck").onclick=async()=>{try{let d=await api("/api/status");let matches=(d.visibleText||"").split("\\n").filter(x=>/invoice|rrr|payment|allocation|hostel|amount|receipt|success/i.test(x));$("invoice").textContent=matches.length?matches.join("\\n").slice(0,5000):"No obvious invoice details found. Please inspect the portal manually.";log("Read visible page text only; no allocation action submitted.")}catch(e){$("invoice").textContent=e.message}};
